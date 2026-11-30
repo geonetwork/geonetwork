@@ -30,7 +30,7 @@
                   select="string(*:date/*:Date|*:date/*:DateTime)"/>
 
     <xsl:variable name="zuluDateTime" as="xs:string?">
-      <xsl:value-of select="util:convertToISOZuluDateTime(normalize-space($date))"/>
+      <xsl:value-of select="gn-fn-index:to-zulu-date-time($date, false())"/>
     </xsl:variable>
 
     <xsl:choose>
@@ -47,11 +47,13 @@
         <xsl:element name="{$dateType}DateForResource">
           <xsl:value-of select="$zuluDateTime"/>
         </xsl:element>
+        <!-- Year and month as written in the metadata, as in GeoNetwork 4:
+             a date time without offset is not moved to another year or month. -->
         <xsl:element name="{$dateType}YearForResource">
-          <xsl:value-of select="substring($zuluDateTime, 0, 5)"/>
+          <xsl:value-of select="substring(normalize-space($date), 0, 5)"/>
         </xsl:element>
         <xsl:element name="{$dateType}MonthForResource">
-          <xsl:value-of select="substring($zuluDateTime, 0, 8)"/>
+          <xsl:value-of select="substring(normalize-space($date), 0, 8)"/>
         </xsl:element>
 
 
@@ -92,19 +94,26 @@
                   select="*:endPosition|*:end/*:TimeInstant/*:timePosition"/>
 
 
+    <!-- A start or end without time is a calendar date, indexed in UTC.
+         An end without time covers the whole day, month or year: index up to its last millisecond. -->
     <xsl:variable name="zuluStartDate"
-                  select="if (gn-fn-index:is-isoDate($start)) then util:convertToISOZuluDateTime($start) else ''"/>
+                  select="if (gn-fn-index:is-isoDate($start)) then gn-fn-index:to-zulu-date-time($start, false()) else ''"/>
     <xsl:variable name="zuluEndDate"
-                  select="if (gn-fn-index:is-isoDate($end)) then util:convertToISOZuluDateTime($end) else ''"/>
+                  select="if (gn-fn-index:is-isoDate($end)) then gn-fn-index:to-zulu-date-time($end, true()) else ''"/>
 
     <xsl:choose>
+      <!-- Start after end: not a usable period. Index no range rather than an open-ended one;
+           the temporalDateRangeLowerGreaterThanUpper warning below flags the record. -->
+      <xsl:when test="$zuluStartDate != '' and $zuluEndDate != ''
+                      and $zuluStartDate &gt; $zuluEndDate
+                      and not($end/@indeterminatePosition = 'now')"/>
       <xsl:when test="$zuluStartDate != ''
                                 and ($zuluEndDate != '' or $end/@indeterminatePosition = 'now')">
         <resourceTemporalDateRange>
           <gte>
             <xsl:value-of select="$zuluStartDate"/>
           </gte>
-          <xsl:if test="$start &lt; $end and not($end/@indeterminatePosition = 'now')">
+          <xsl:if test="$zuluStartDate &lt;= $zuluEndDate and not($end/@indeterminatePosition = 'now')">
             <lte>
               <xsl:value-of select="$zuluEndDate"/>
             </lte>
@@ -114,7 +123,7 @@
           <gte>
             <xsl:value-of select="$zuluStartDate"/>
           </gte>
-          <xsl:if test="$start &lt; $end and not($end/@indeterminatePosition = 'now')">
+          <xsl:if test="$zuluStartDate &lt;= $zuluEndDate and not($end/@indeterminatePosition = 'now')">
             <lte>
               <xsl:value-of select="$zuluEndDate"/>
             </lte>
@@ -132,15 +141,16 @@
 
     <xsl:if test="$zuluStartDate != ''
                           and $zuluEndDate != ''
-                          and $start &gt; $end">
+                          and $zuluStartDate &gt; $zuluEndDate">
       <indexingErrorMsg>
-        <string>indexingErrorMsg-temporalRangeLowerGreaterThanUpper</string>
+        <string>indexingErrorMsg-temporalDateRangeLowerGreaterThanUpper</string>
         <type>warning</type>
         <values>
           <lowerBound>
             <xsl:value-of select="$start"/>
           </lowerBound>
-          <upperBound><xsl:value-of select="$end"/>"
+          <upperBound>
+            <xsl:value-of select="$end"/>
           </upperBound>
         </values>
       </indexingErrorMsg>

@@ -12,12 +12,15 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import org.geonetwork.domain.Metadata;
 import org.geonetwork.domain.repository.MetadataRepository;
 import org.geonetwork.index.model.record.IndexRecord;
 import org.geonetwork.index.model.record.Link;
+import org.geonetwork.index.model.record.Overview;
 import org.geonetwork.ogcapi.records.generated.model.*;
 import org.geonetwork.ogcapi.service.configuration.OgcApiRecordsOutputConfig;
 import org.geonetwork.ogcapi.service.indexConvert.dynamic.DynamicPropertiesFacade;
@@ -38,6 +41,9 @@ public class OgcApiGeoJsonConverter {
 
     @Autowired
     DynamicPropertiesFacade dynamicPropertiesFacade;
+
+    @Autowired
+    FormatMediaTypeResolver formatMediaTypeResolver;
 
     /**
      * builder to construct a polygon from a bounding box.
@@ -182,20 +188,64 @@ public class OgcApiGeoJsonConverter {
             }
         }
 
-        if (elasticIndexJsonRecord.getOverview() != null
-                && !elasticIndexJsonRecord.getOverview().isEmpty()) {
-            var thumbnails = elasticIndexJsonRecord.getOverview().stream()
-                    .map(overview -> new OgcApiRecordsThumbnailsDto()
-                            .name(getLangString(overview.getName(), iso3lang))
-                            .url(overview.getUrl()))
-                    .toList();
+        var thumbnails = convertThumbnails(elasticIndexJsonRecord.getOverview(), iso3lang);
+        if (!thumbnails.isEmpty()) {
             properties.setThumbnails(thumbnails);
+        }
+
+        var formats = convertFormats(elasticIndexJsonRecord.getFormats(), formatMediaTypeResolver);
+        if (!formats.isEmpty()) {
+            properties.setFormats(formats);
         }
 
         result.setProperties(properties);
 
         convertLinks(elasticIndexJsonRecord.getLinks(), iso3lang).forEach(result::addLinksItem);
 
+        return result;
+    }
+
+    /** Converts the index overviews to thumbnails. Overviews without a URL are skipped. */
+    static List<OgcApiRecordsThumbnailsDto> convertThumbnails(List<Overview> overviews, String iso3lang) {
+        if (overviews == null) {
+            return List.of();
+        }
+        return overviews.stream()
+                .filter(overview -> !isBlank(overview.getUrl()))
+                .map(overview -> new OgcApiRecordsThumbnailsDto()
+                        .name(getLangString(overview.getName(), iso3lang))
+                        .url(overview.getUrl().trim()))
+                .toList();
+    }
+
+    /**
+     * Converts the index formats to OGC API formats, skipping blank and duplicate names.
+     *
+     * @param formats index format names (can be null)
+     * @param resolver to find the media type
+     * @return formats, empty if none
+     */
+    static List<OgcApiRecordsFormatDto> convertFormats(List<String> formats, FormatMediaTypeResolver resolver) {
+        if (formats == null) {
+            return List.of();
+        }
+        var seen = new HashSet<String>();
+        var result = new ArrayList<OgcApiRecordsFormatDto>();
+        for (var format : formats) {
+            if (isBlank(format)) {
+                continue;
+            }
+            var name = format.trim();
+            if (!seen.add(name.toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            var dto = new OgcApiRecordsFormatDto().name(name);
+            var mediaType = resolver.resolve(name);
+            if (mediaType != null) {
+                dto.setMediaType(mediaType);
+            }
+            result.add(dto);
+        }
         return result;
     }
 
@@ -217,11 +267,17 @@ public class OgcApiGeoJsonConverter {
                 continue;
             }
             try {
-                result.add(new OgcApiRecordsLinkDto()
+                var dto = new OgcApiRecordsLinkDto()
                         .href(new URI(url.trim()))
                         .rel("download".equalsIgnoreCase(link.getFunction()) ? "enclosure" : "related")
-                        .type(link.getMimeType() != null ? link.getMimeType() : link.getProtocol())
-                        .title(getLangString(link.getName(), iso3lang)));
+                        // the index has an empty mime type, not null, for links without one
+                        .type(isBlank(link.getMimeType()) ? null : link.getMimeType())
+                        .title(getLangString(link.getName(), iso3lang));
+                // the protocol (e.g. OGC:WMS) isn't a media type, so it goes in profile
+                if (!isBlank(link.getProtocol())) {
+                    dto.profile(List.of(link.getProtocol()));
+                }
+                result.add(dto);
             } catch (URISyntaxException e) {
                 // invalid url in metadata, skip it
             }

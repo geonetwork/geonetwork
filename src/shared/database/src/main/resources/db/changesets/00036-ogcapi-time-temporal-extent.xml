@@ -6,14 +6,13 @@
 
 -->
 <!--
-    Maps the OGC API Records "time" property to resourceTemporalExtentDateRange instead of
-    resourceTemporalDateRange (#247), so CQL filters on time use the temporal extent of the resource
-    only, like the item output and the datetime parameter. resourceTemporalDateRange also has the
-    creation, publication and revision dates of the resource.
+    Maps the OGC API Records "time" property to the temporal extent only.
 
-    Only updates the row while it still has the old default, so an admin-customised mapping is
-    never overwritten. config/application-ogcapi-records.yml is not changed, so a new install
-    seeded from the YAML still maps time to resourceTemporalDateRange.
+    00029 mapped it to resourceTemporalDateRange, which also holds the creation, publication and
+    revision dates of the resource. resourceTemporalExtentDateRange holds the temporal extent alone.
+
+    Only updates the row if it still has the value set by 00029, so a mapping changed by an admin
+    is kept.
 -->
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

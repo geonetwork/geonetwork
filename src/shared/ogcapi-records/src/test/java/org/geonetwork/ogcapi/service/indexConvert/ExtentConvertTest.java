@@ -193,40 +193,25 @@ public class ExtentConvertTest {
 
     @Test
     public void testConvertTemporalExtent_ignoresResourceDates() {
-        // temporal extent 2005/2013, as indexed in both fields
         var extent = new DateRange();
-        extent.setGte("2005-01-01T00:00:00.000Z");
-        extent.setLte("2013-12-31T00:00:00.000Z");
+        extent.setGte("2005-01-01T00:00:00Z");
+        extent.setLte("2013-12-31T00:00:00Z");
 
-        // publication date, only in resourceTemporalDateRange
         var publication = new DateRange();
-        publication.setGte("2016-09-19T00:00:00.000Z");
-        publication.setLte("2016-09-19T00:00:00.000Z");
+        publication.setGte("2016-09-19T00:00:00Z");
+        publication.setLte("2016-09-19T00:00:00Z");
 
         var indexRecord = new IndexRecord();
-        indexRecord.setResourceTemporalDateRange(Arrays.asList(extent, publication));
         indexRecord.setResourceTemporalExtentDateRange(List.of(extent));
+        indexRecord.setResourceTemporalDateRange(List.of(extent, publication));
 
-        var temporalextent = ExtentConvert.convertTemporalExtent(indexRecord);
-        assertNotNull(temporalextent);
-        assertEquals(
-                Instant.parse(extent.getGte()),
-                temporalextent.getInterval().get(0).get(0).toInstant());
-        assertEquals(
-                Instant.parse(extent.getLte()),
-                temporalextent.getInterval().get(0).get(1).toInstant());
-    }
+        var interval =
+                ExtentConvert.convertTemporalExtent(indexRecord).getInterval().get(0);
+        assertEquals(Instant.parse(extent.getGte()), interval.get(0).toInstant());
+        assertEquals(Instant.parse(extent.getLte()), interval.get(1).toInstant());
 
-    @Test
-    public void testConvertTemporalExtent_noTemporalExtent() {
-        // only resource dates - no temporal extent
-        var publication = new DateRange();
-        publication.setGte("2016-09-19T00:00:00.000Z");
-        publication.setLte("2016-09-19T00:00:00.000Z");
-
-        var indexRecord = new IndexRecord();
-        indexRecord.setResourceTemporalDateRange(List.of(publication));
-
+        // Resource dates alone are not a temporal extent
+        indexRecord.setResourceTemporalExtentDateRange(null);
         assertNull(ExtentConvert.convertTemporalExtent(indexRecord));
     }
 }
