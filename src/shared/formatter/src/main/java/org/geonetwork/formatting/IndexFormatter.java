@@ -15,20 +15,20 @@ import org.geonetwork.domain.Metadata;
 import org.geonetwork.formatting.processor.IndexFormatterProcessor;
 import org.geonetwork.formatting.processor.IndexFormatterProcessorFactory;
 import org.geonetwork.index.model.record.IndexRecord;
-import org.geonetwork.search.SearchController;
+import org.geonetwork.search.IndexDocumentService;
 import org.springframework.stereotype.Component;
 
 /** Index formatter that writes the index document as JSON to the output stream. */
 @Component
 @AllArgsConstructor
 public class IndexFormatter implements Formatter {
-    SearchController searchController;
+    IndexDocumentService indexDocumentService;
     IndexFormatterProcessorFactory indexFormatterProcessorFactory;
 
     @Override
     public void format(Metadata metadata, String formatterId, OutputStream outputStream, Map<String, Object> config) {
         try {
-            IndexRecord indexDocument = searchController.getIndexDocument(metadata.getUuid());
+            IndexRecord indexDocument = indexDocumentService.getIndexDocument(metadata.getUuid());
             IndexFormatterProcessor processor = indexFormatterProcessorFactory.getFormatterProcessor(formatterId);
 
             if (processor != null) {
