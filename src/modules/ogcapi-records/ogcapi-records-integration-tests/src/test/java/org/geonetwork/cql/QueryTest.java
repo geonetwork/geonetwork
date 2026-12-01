@@ -254,6 +254,33 @@ public class QueryTest implements ApplicationContextInitializer<ConfigurableAppl
         assertEquals(
                 "04bcec79-5b25-4b16-b635-73115f7456e4",
                 items.getFeatures().getFirst().getId());
+
+        // inside the temporal extent of both records
+        query = "datetime=2024-03-10T00:00:00Z";
+        items = retrieveUrlJson(
+                "ogcapi-records/collections/" + MAIN_COLLECTION_ID + "/items?" + query,
+                OgcApiRecordsGetRecords200ResponseDto.class);
+        var returnedIds = items.getFeatures().stream().map(x -> x.getId()).toList();
+        assertEquals(2, items.getNumberMatched());
+        assertTrue(returnedIds.contains("ee965118-2416-4d48-b07e-bbc696f002c2"));
+        assertTrue(returnedIds.contains("04bcec79-5b25-4b16-b635-73115f7456e4"));
+    }
+
+    @Test
+    public void testTimeFromTemporalExtent() throws Exception {
+        var items = retrieveUrlJson(
+                "ogcapi-records/collections/" + MAIN_COLLECTION_ID + "/items?id=ee965118-2416-4d48-b07e-bbc696f002c2",
+                OgcApiRecordsGetRecords200ResponseDto.class);
+        var time = items.getFeatures().get(0).getTime();
+        assertTrue(time.isPresent());
+        assertEquals(
+                List.of("2024-03-04T08:00Z", "2024-03-19T07:00Z"), time.get().getInterval());
+
+        // resource dates but no temporal extent -> no time
+        items = retrieveUrlJson(
+                "ogcapi-records/collections/" + MAIN_COLLECTION_ID + "/items?id=8698bf0b-fceb-4f0f-989b-111e7c4af0a4",
+                OgcApiRecordsGetRecords200ResponseDto.class);
+        assertFalse(items.getFeatures().get(0).getTime().isPresent());
     }
 
     @Test
