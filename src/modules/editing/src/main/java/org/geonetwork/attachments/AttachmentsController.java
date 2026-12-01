@@ -82,6 +82,7 @@ public class AttachmentsController {
                         responseCode = "403",
                         description = "Operation not allowed. " + "User needs to be able to download the resource.")
             })
+    @PreAuthorize("permitAll")
     public void getResource(
             @Parameter(
                             description = "The metadata UUID",
@@ -141,6 +142,7 @@ public class AttachmentsController {
                 @ApiResponse(responseCode = "200", description = "Return the record attachments."),
                 @ApiResponse(responseCode = "403", description = "ApiParams.API_RESPONSE_NOT_ALLOWED_CAN_VIEW")
             })
+    @PreAuthorize("permitAll")
     public List<MetadataResource> getAllResources(
             @Parameter(
                             description = "The metadata UUID",

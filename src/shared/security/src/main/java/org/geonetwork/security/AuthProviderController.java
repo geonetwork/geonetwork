@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -48,6 +49,7 @@ public class AuthProviderController {
                                         array = @ArraySchema(schema = @Schema(implementation = AuthProvider.class))))
             })
     @GetMapping(path = "/api/user/auth-providers", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("permitAll")
     public List<AuthProvider> getAuthProviders() {
         return authProviderService.getAuthProviders();
     }

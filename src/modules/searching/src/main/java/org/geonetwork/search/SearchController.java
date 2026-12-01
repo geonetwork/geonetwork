@@ -19,6 +19,7 @@ import org.geonetwork.index.model.record.IndexRecord;
 import org.geonetwork.search.model.RelatedItemType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +44,8 @@ public class SearchController {
 
     /** Search. */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    // Marked as admin only until we decide if we want to keep it
+    @PreAuthorize("hasRole('Administrator')")
     public String getQuery(
             @RequestParam(defaultValue = "", required = false) String q,
             @RequestParam(defaultValue = "0", required = false) Integer from,
@@ -59,6 +62,8 @@ public class SearchController {
 
     /** Search using POST. */
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    // Marked as admin only until we decide if we want to keep it
+    @PreAuthorize("hasRole('Administrator')")
     public String query(
             @RequestParam(defaultValue = SelectionManager.SELECTION_METADATA) String bucket,
             @Parameter(
@@ -76,6 +81,8 @@ public class SearchController {
 
     /** Get a document from the index. */
     @GetMapping(path = "doc/{uuid:.+}", produces = MediaType.APPLICATION_JSON_VALUE)
+    // Marked as admin only until we decide if we want to keep it
+    @PreAuthorize("hasRole('Administrator')")
     public IndexRecord getIndexDocument(@PathVariable String uuid) throws Exception {
         SearchRequest searchRequest = SearchRequest.of(s -> s.index(client.getIndexRecordName())
                 .query(q -> q.match(m -> m.field("_id").query(uuid)))

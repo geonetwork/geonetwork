@@ -28,6 +28,7 @@ public class ThesaurusController {
     private final SkosRdfImportService skosRdfImportService;
 
     @GetMapping(path = "/{uiLang}/thesaurus", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("permitAll")
     public GetThesauriListResponse getThesauriList(@PathVariable String uiLang) throws Exception {
         return getThesauriListService.getList(uiLang);
     }
@@ -37,6 +38,7 @@ public class ThesaurusController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
+    @PreAuthorize("permitAll")
     public GetKeywordsResponse searchKeywordsApi(
             @PathVariable String uiLang,
             @RequestParam(name = "thesaurus") String thesaurus,

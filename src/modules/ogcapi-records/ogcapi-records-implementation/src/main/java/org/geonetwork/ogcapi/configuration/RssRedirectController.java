@@ -7,6 +7,7 @@ package org.geonetwork.ogcapi.configuration;
 import org.geonetwork.domain.Source;
 import org.geonetwork.domain.repository.SourceRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -26,6 +27,7 @@ public class RssRedirectController {
     }
 
     @GetMapping("/rss")
+    @PreAuthorize("permitAll")
     public String redirectToRssFeed() {
         var mainPortalUuid =
                 sourceRepository.findByType("portal").map(Source::getUuid).orElse("main");

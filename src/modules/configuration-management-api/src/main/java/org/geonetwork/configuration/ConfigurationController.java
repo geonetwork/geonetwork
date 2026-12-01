@@ -37,6 +37,7 @@ public class ConfigurationController {
             summary = "List configuration parameters",
             description =
                     "Retrieve a map of configuration parameters. Non-admins will have internal parameters filtered out.")
+    @PreAuthorize("permitAll")
     public Map<String, String> list(
             @Parameter(description = "Application name") @RequestParam(required = false) String app,
             @Parameter(description = "Spring profile") @RequestParam(required = false) String profile,
@@ -53,6 +54,7 @@ public class ConfigurationController {
     @Operation(
             summary = "Get a configuration value",
             description = "Retrieve a value from the Environment. Some parameters are visible to admin only.")
+    @PreAuthorize("permitAll")
     public String get(
             @Parameter(description = "The configuration parameter key", required = true) @RequestParam String key) {
         if (securityService.isAdmin()) {

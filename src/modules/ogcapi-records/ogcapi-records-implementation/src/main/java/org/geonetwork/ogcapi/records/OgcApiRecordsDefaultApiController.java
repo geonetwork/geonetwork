@@ -15,6 +15,7 @@ import org.geonetwork.ogcapi.service.configuration.OgcApiLinkConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,6 +54,7 @@ public class OgcApiRecordsDefaultApiController implements DefaultApi {
      */
     @RequestMapping(method = RequestMethod.GET, value = "")
     @SneakyThrows
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> getLandingPageNoSlash() {
         return getLandingPage();
     }
@@ -63,6 +65,7 @@ public class OgcApiRecordsDefaultApiController implements DefaultApi {
             method = RequestMethod.GET,
             value = DefaultApi.PATH_GET_LANDING_PAGE,
             produces = {"text/html", "application/json", "*/*"})
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> getLandingPage() {
         var requestInfo = requestMediaTypeAndProfileBuilder.build(request, OgcApiLandingPageResponse.class);
         var jsonUri = UriHelper.createUri(linkConfiguration.getOgcApiRecordsBaseUrl(), "", Map.of("f", "json"));
