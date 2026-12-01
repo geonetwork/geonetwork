@@ -19,7 +19,6 @@ import org.geonetwork.index.model.record.IndexRecord;
 import org.geonetwork.ogcapi.records.generated.model.*;
 import org.geonetwork.ogcapi.service.configuration.*;
 import org.geonetwork.ogcapi.service.indexConvert.dynamic.DynamicPropertiesFacade;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -93,7 +92,7 @@ public class FacetsResponseInjector {
         }
     }
 
-    private @NotNull OgcApiRecordsFacetSummaryDto setupSummary_terms(
+    private OgcApiRecordsFacetSummaryDto setupSummary_terms(
             String name,
             SearchResponse<IndexRecord> searchResponse,
             OgcFacetConfig termsDto,
@@ -133,7 +132,7 @@ public class FacetsResponseInjector {
         return result;
     }
 
-    private @NotNull OgcApiRecordsFacetSummaryDto setupSummary_histogram(
+    private OgcApiRecordsFacetSummaryDto setupSummary_histogram(
             String name,
             SearchResponse<IndexRecord> searchResponse,
             OgcFacetConfig histogramDto,
@@ -326,7 +325,7 @@ public class FacetsResponseInjector {
     }
 
     @SuppressWarnings("unused")
-    private @NotNull OgcApiRecordsFacetSummaryDto setupSummary_filter(
+    private OgcApiRecordsFacetSummaryDto setupSummary_filter(
             String name,
             SearchResponse<IndexRecord> searchResponse,
             OgcFacetConfig filterDto,

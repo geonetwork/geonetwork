@@ -4,8 +4,8 @@
  */
 package org.geonetwork.formatting;
 
+import com.google.common.base.Splitter;
 import java.util.Locale;
-import org.testcontainers.shaded.com.google.common.base.Splitter;
 
 /**
  * Enumerates the support output types.

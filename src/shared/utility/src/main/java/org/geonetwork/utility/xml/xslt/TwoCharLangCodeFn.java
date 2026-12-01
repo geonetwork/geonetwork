@@ -4,6 +4,8 @@
  */
 package org.geonetwork.utility.xml.xslt;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import com.neovisionaries.i18n.LanguageCode;
 import java.util.Locale;
 import net.sf.saxon.expr.XPathContext;
@@ -15,8 +17,6 @@ import net.sf.saxon.trans.XPathException;
 import net.sf.saxon.value.SequenceType;
 import net.sf.saxon.value.StringValue;
 import org.geonetwork.constants.Geonet;
-import org.testcontainers.shaded.com.google.common.base.Splitter;
-import org.testcontainers.shaded.com.google.common.collect.Iterables;
 
 public class TwoCharLangCodeFn extends ExtensionFunctionDefinition {
     @Override
