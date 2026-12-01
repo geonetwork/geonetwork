@@ -10,7 +10,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.11</version>
+    <version>3.5.16</version>
     <relativePath></relativePath>
     <!-- lookup parent from repository -->
   </parent>
@@ -63,6 +63,8 @@
     <jsonschema2pojo.version>1.2.1</jsonschema2pojo.version>
     <geotools.version>32.2</geotools.version>
     <jts.version>1.20.0</jts.version>
+    <tomcat.version>10.1.62</tomcat.version>
+    <bouncycastle.version>1.87</bouncycastle.version>
     <!-- build -->
     <fork.javac>false</fork.javac>
     <javac.maxHeapSize>256M</javac.maxHeapSize>
@@ -82,6 +84,11 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcprov-jdk18on</artifactId>
+        <version>${bouncycastle.version}</version>
+      </dependency>
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
