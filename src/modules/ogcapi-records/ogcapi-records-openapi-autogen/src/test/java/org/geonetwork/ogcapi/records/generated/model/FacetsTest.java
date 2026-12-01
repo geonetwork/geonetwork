@@ -80,7 +80,7 @@ public class FacetsTest {
     @BeforeEach
     public void setUp() {
         mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
         mapper.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
         mapper.findAndRegisterModules();
         mapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"));
