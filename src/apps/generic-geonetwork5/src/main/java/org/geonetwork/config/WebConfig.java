@@ -120,7 +120,7 @@ public class WebConfig implements WebMvcConfigurer {
 
         result.configure(UNWRAP_SINGLE_VALUE_ARRAYS, true);
 
-        result.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+        result.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
         result.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
         result.findAndRegisterModules();
         result.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"));
@@ -138,7 +138,7 @@ public class WebConfig implements WebMvcConfigurer {
 
         //        result.configure(UNWRAP_SINGLE_VALUE_ARRAYS, false);
 
-        result.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+        result.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
         result.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
         result.findAndRegisterModules();
         result.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"));
