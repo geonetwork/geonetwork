@@ -28,6 +28,7 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 /** This class contains some utils related with dates and times.s */
 public class DateUtil {
@@ -318,7 +319,7 @@ public class DateUtil {
     public static ZonedDateTime parseTime(String time) throws DateTimeParseException {
         ZonedDateTime result;
         TemporalAccessor ta = DateTimeFormatter.ISO_TIME.parseBest(
-                StringUtils.removeStartIgnoreCase(time, "T"), OffsetTime::from, LocalTime::from);
+                Strings.CI.removeStart(time, "T"), OffsetTime::from, LocalTime::from);
         if (ta instanceof OffsetTime) {
             result = ((OffsetTime) ta)
                     .atDate(LocalDate.now(ZoneId.systemDefault()))

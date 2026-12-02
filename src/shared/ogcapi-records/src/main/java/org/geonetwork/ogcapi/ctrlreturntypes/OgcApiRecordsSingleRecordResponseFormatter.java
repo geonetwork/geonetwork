@@ -16,7 +16,6 @@ import org.geonetwork.formatting.FormatterApi;
 import org.geonetwork.formatting.FormatterInfo;
 import org.geonetwork.ogcapi.records.generated.model.OgcApiRecordsRecordGeoJSONDto;
 import org.geonetwork.utility.MediaTypeAndProfile;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpOutputMessage;
 import org.springframework.http.MediaType;
@@ -104,7 +103,7 @@ public class OgcApiRecordsSingleRecordResponseFormatter
      * @return what formats do we support for that object
      */
     @Override
-    public @NotNull List<MediaType> getSupportedMediaTypes(Class<?> clazz) {
+    public List<MediaType> getSupportedMediaTypes(Class<?> clazz) {
         if (clazz.equals(OgcApiRecordsRecordGeoJSONDto.class)) {
             return List.of(mimeType);
         }

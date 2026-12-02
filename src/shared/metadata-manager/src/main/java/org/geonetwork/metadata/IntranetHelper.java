@@ -4,6 +4,9 @@
  */
 package org.geonetwork.metadata;
 
+import com.google.common.base.Ascii;
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import io.micrometer.common.util.StringUtils;
 import java.util.Optional;
 import java.util.StringTokenizer;
@@ -16,9 +19,6 @@ import org.geonetwork.domain.repository.SettingRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.testcontainers.shaded.com.google.common.base.Ascii;
-import org.testcontainers.shaded.com.google.common.base.Splitter;
-import org.testcontainers.shaded.com.google.common.collect.Iterables;
 
 /** basic support for determining if user is from the intranet. Methods moved here for simplicity or re-usability. */
 @Component

@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.SneakyThrows;
 import org.geonetwork.domain.repository.MetadataRepository;
 import org.geonetwork.ogcapi.ctrlreturntypes.OgcApiRecordsMultiRecordResponse;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpOutputMessage;
 import org.springframework.http.MediaType;
@@ -49,7 +48,7 @@ public class CswCollectionMessageWriter implements HttpMessageConverter<OgcApiRe
 
     /** we do not support read - always false */
     @Override
-    public boolean canRead(@NotNull Class<?> clazz, MediaType mediaType) {
+    public boolean canRead(Class<?> clazz, MediaType mediaType) {
         return false;
     }
 

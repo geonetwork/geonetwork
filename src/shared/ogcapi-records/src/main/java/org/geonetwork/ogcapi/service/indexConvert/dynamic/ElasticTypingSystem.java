@@ -9,10 +9,10 @@ import static org.geonetwork.ogcapi.service.configuration.OverrideType.getJavaTy
 import co.elastic.clients.elasticsearch._types.mapping.*;
 import co.elastic.clients.elasticsearch.indices.IndexState;
 import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import java.util.*;
 import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.compress.utils.Lists;
 import org.geonetwork.index.client.IndexClient;
 import org.geonetwork.ogcapi.service.configuration.OgcElasticFieldMapperConfig;
 import org.geonetwork.ogcapi.service.configuration.OgcElasticFieldsMapperConfig;
