@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.TimeZone;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.geonetwork.application.formatters.MessageWriterUtil;
@@ -125,7 +126,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .defaultPropertyInclusion(NON_EMPTY_INCLUSION)
                 .enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION)
                 .findAndAddModules()
-                .defaultDateFormat(new SimpleDateFormat(DATE_FORMAT))
+                .defaultDateFormat(utcDateFormat())
                 .build();
     }
 
@@ -137,7 +138,14 @@ public class WebConfig implements WebMvcConfigurer {
                 .defaultPropertyInclusion(NON_EMPTY_INCLUSION)
                 .enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION)
                 .findAndAddModules()
-                .defaultDateFormat(new SimpleDateFormat(DATE_FORMAT))
+                .defaultDateFormat(utcDateFormat())
                 .build();
+    }
+
+    // the pattern ends in a literal 'Z', so the values must really be in UTC
+    private static SimpleDateFormat utcDateFormat() {
+        SimpleDateFormat format = new SimpleDateFormat(DATE_FORMAT);
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return format;
     }
 }

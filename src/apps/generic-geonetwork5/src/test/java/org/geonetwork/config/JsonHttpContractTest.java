@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
@@ -48,15 +47,12 @@ class JsonHttpContractTest {
 
     @Test
     void serialization() throws Exception {
-        // The custom date pattern uses the JVM default time zone
-        String created = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(CREATED);
-
         // declaration order kept; null, empty string and empty list omitted
         mockMvc.perform(get("/test/json-contract"))
                 .andExpect(status().isOk())
                 .andExpect(content()
-                        .string("{\"title\":\"x\",\"created\":\"" + created
-                                + "\",\"updated\":\"2024-01-02T03:04:05Z\",\"tags\":[\"b\",\"a\"]}"));
+                        .string("{\"title\":\"x\",\"created\":\"2024-01-02T03:04:05.123Z\","
+                                + "\"updated\":\"2024-01-02T03:04:05Z\",\"tags\":[\"b\",\"a\"]}"));
     }
 
     @Test
