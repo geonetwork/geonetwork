@@ -106,8 +106,6 @@
       <Package name="org.geonetwork.schemas.iso19139"/>
       <Package name="org.geonetwork.index.client"/>
       <Package name="org.geonetwork.index.model.record"/>
-      <Package name="org.geonetwork.process.model"/>
-      <Package name="org.geonetwork.process.manager"/>
       <Package name="org.geonetwork.editing.model"/>
       <Package name="org.geonetwork.data"/>
       <Package name="org.geonetwork.data.model"/>

@@ -127,11 +127,6 @@ spring:
   #            user-info-uri: https://custom/auth/realms/test/protocol/openid-connect/userinfo
   #            jwk-set-uri: https://custom/auth/realms/test/protocol/openid-connect/certs
   #            issuer-uri: https://custom/auth/realms/test
-  batch:
-    jdbc:
-      initialize-schema: always
-    job:
-      enabled: false
   config:
     import:
       - optional:configserver:http://localhost:8888
