@@ -14,7 +14,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import java.text.SimpleDateFormat;
-import java.util.List;
 import java.util.TimeZone;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -99,17 +98,14 @@ public class WebConfig implements WebMvcConfigurer {
 
     @SneakyThrows
     @Override
-    public void configureMessageConverters(List<HttpMessageConverter<?>> messageConverters) {
-        // put at start since the first matching converter is used.
-        // spring will automatically put other general converters (like jackson json/xml) in this list.
-        // Spring will also put in all the @Configuration message writers (will scan for them)
+    public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
         initDependencies();
-        messageConverters.addAll(0, messageWriterUtil.getFormatters());
-    }
-
-    @Override
-    public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
-        messageWriterUtil.setAllMessageConverters(converters);
+        var formatters = messageWriterUtil.getFormatters();
+        builder.configureMessageConvertersList(converters -> {
+            // first matching converter wins, so the formatters go first
+            converters.addAll(0, formatters);
+            messageWriterUtil.setAllMessageConverters(converters);
+        });
     }
 
     /**

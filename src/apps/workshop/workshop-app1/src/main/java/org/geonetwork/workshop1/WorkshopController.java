@@ -160,7 +160,7 @@ public class WorkshopController {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<Metadata> root = cq.from(Metadata.class);
-        cq.multiselect(root.get("schemaid"), cb.count(root));
+        cq.select(cb.tuple(root.get("schemaid"), cb.count(root)));
         cq.groupBy(root.get("schemaid"));
 
         var dbResults = entityManager.createQuery(cq).getResultList();
