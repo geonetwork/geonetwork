@@ -61,7 +61,8 @@
     <httpclient5.version>5.6.5</httpclient5.version>
     <log4j2.version>2.25.6</log4j2.version>
     <opentelemetry.version>1.68.0</opentelemetry.version>
-    <liquibase.version>4.29.2</liquibase.version>
+    <!-- last Apache 2.0 release; 5.x is FSL-1.1 -->
+    <liquibase.version>4.33.0</liquibase.version>
     <spotless.version>2.43.0</spotless.version>
     <lombok.version>1.18.34</lombok.version>
     <errorProne.version>2.18.0</errorProne.version>
