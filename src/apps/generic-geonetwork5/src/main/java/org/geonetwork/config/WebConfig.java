@@ -4,11 +4,11 @@
  */
 package org.geonetwork.config;
 
+import static com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY;
 import static com.fasterxml.jackson.databind.DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -31,6 +31,12 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 @Slf4j
 public class WebConfig implements WebMvcConfigurer {
+
+    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
+
+    // same as ObjectMapper.setDefaultPropertyInclusion(NON_EMPTY): applies to values and to map/Optional contents
+    private static final JsonInclude.Value NON_EMPTY_INCLUSION =
+            JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, JsonInclude.Include.NON_EMPTY);
 
     @Autowired
     private BeanFactory beanFactory;
@@ -112,38 +118,26 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     @Primary
     public ObjectMapper objectMapper() {
-
-        var result = JsonMapper.builder()
+        // Configured only through the builder: Jackson 3 mappers are immutable once built
+        return JsonMapper.builder()
                 .enable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-                .enable(UNWRAP_SINGLE_VALUE_ARRAYS)
+                .enable(UNWRAP_SINGLE_VALUE_ARRAYS, ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .defaultPropertyInclusion(NON_EMPTY_INCLUSION)
+                .enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION)
+                .findAndAddModules()
+                .defaultDateFormat(new SimpleDateFormat(DATE_FORMAT))
                 .build();
-
-        result.configure(UNWRAP_SINGLE_VALUE_ARRAYS, true);
-
-        result.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
-        result.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
-        result.findAndRegisterModules();
-        result.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"));
-        result.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        return result;
     }
 
     @Bean
     public XmlMapper xmlMapper() {
-        var result = XmlMapper.builder()
-                //                .enable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-                //                .enable(UNWRAP_SINGLE_VALUE_ARRAYS)
+        return XmlMapper.builder()
                 .defaultUseWrapper(false)
+                .enable(ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .defaultPropertyInclusion(NON_EMPTY_INCLUSION)
+                .enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION)
+                .findAndAddModules()
+                .defaultDateFormat(new SimpleDateFormat(DATE_FORMAT))
                 .build();
-
-        //        result.configure(UNWRAP_SINGLE_VALUE_ARRAYS, false);
-
-        result.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
-        result.configure(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION, true);
-        result.findAndRegisterModules();
-        result.setDateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"));
-        result.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-
-        return result;
     }
 }
