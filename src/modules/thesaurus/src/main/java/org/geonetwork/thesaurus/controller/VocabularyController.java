@@ -37,6 +37,7 @@ public class VocabularyController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseStatus(value = HttpStatus.OK)
     @ResponseBody
+    @PreAuthorize("permitAll")
     public GetKeywordsResponse searchKeywords(
             @PathVariable String uiLang,
             @RequestParam(name = "thesaurus") String thesaurus,
@@ -62,6 +63,7 @@ public class VocabularyController {
             })
     @ResponseBody
     @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("permitAll")
     public Object getKeywordById(
             @Parameter(
                             description = "Keyword identifier or list of keyword identifiers comma separated.",
@@ -111,6 +113,7 @@ public class VocabularyController {
             })
     @ResponseBody
     @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("permitAll")
     public ResponseEntity<org.springframework.core.io.Resource> getThesaurus(
             @PathVariable @Parameter(description = "Thesaurus to download.", required = true) String thesaurus)
             throws Exception {

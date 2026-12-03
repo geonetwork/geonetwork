@@ -14,21 +14,21 @@ import org.geonetwork.domain.Metadata;
 import org.geonetwork.formatting.processor.IndexFormatterProcessor;
 import org.geonetwork.formatting.processor.IndexFormatterProcessorFactory;
 import org.geonetwork.index.model.record.IndexRecord;
-import org.geonetwork.search.SearchController;
+import org.geonetwork.search.IndexDocumentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class IndexFormatterTest {
 
-    private SearchController searchController;
+    private IndexDocumentService indexDocumentService;
     private IndexFormatterProcessorFactory indexFormatterProcessorFactory;
     private IndexFormatter indexFormatter;
 
     @BeforeEach
     void setUp() {
-        searchController = mock(SearchController.class);
+        indexDocumentService = mock(IndexDocumentService.class);
         indexFormatterProcessorFactory = mock(IndexFormatterProcessorFactory.class);
-        indexFormatter = new IndexFormatter(searchController, indexFormatterProcessorFactory);
+        indexFormatter = new IndexFormatter(indexDocumentService, indexFormatterProcessorFactory);
     }
 
     @Test
@@ -42,7 +42,7 @@ class IndexFormatterTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         Map<String, Object> config = new HashMap<>();
 
-        when(searchController.getIndexDocument("test-uuid")).thenReturn(indexRecord);
+        when(indexDocumentService.getIndexDocument("test-uuid")).thenReturn(indexRecord);
         when(indexFormatterProcessorFactory.getFormatterProcessor("custom-formatter"))
                 .thenReturn(processor);
 
@@ -59,7 +59,7 @@ class IndexFormatterTest {
         Metadata metadata = new Metadata();
         metadata.setUuid("test-uuid");
 
-        when(searchController.getIndexDocument("test-uuid")).thenThrow(new RuntimeException("Search error"));
+        when(indexDocumentService.getIndexDocument("test-uuid")).thenThrow(new RuntimeException("Search error"));
 
         // When & Then
         assertThrows(

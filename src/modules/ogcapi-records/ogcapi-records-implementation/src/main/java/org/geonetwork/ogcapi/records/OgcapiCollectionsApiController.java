@@ -32,6 +32,7 @@ import org.geonetwork.ogcapi.service.sortables.SortablesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -85,6 +86,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
 
     @Override
     @SneakyThrows
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> describeCollection(String catalogId) {
         //        var result = collectionsApi.describeCollection(catalogId);
         var requestInfo = requestMediaTypeAndProfileBuilder.build(request, OgcApiCollectionResponse.class);
@@ -101,6 +103,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
             method = RequestMethod.GET,
             value = CollectionsApi.PATH_GET_COLLECTIONS,
             produces = {"application/json", "text/html", "*/*"})
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> getCollections() {
         var requestInfo = requestMediaTypeAndProfileBuilder.build(request, OgcApiRecordsCollectionsResponse.class);
         var jsonUri =
@@ -116,6 +119,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
             method = RequestMethod.GET,
             value = "/collections/{catalogId}/items/{recordId}",
             produces = {"application/geo+json", "text/html", "application/json", "*/*"})
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> getRecord(String catalogId, String recordId, List<String> profile) {
 
         var indexRecord = itemsApi.getRecord(catalogId, recordId);
@@ -135,6 +139,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
             method = RequestMethod.GET,
             value = "/collections/{catalogId}/items",
             produces = {"application/geo+json", "application/rss+xml", "text/html", "application/json", "*/*"})
+    @PreAuthorize("permitAll")
     public ResponseEntity<?> getRecords(
             String catalogId,
             List<BigDecimal> bbox,
@@ -217,6 +222,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
             method = RequestMethod.GET,
             value = "/collections/{catalogId}/items",
             produces = SitemapCollectionMessageWriter.SITEMAP_MEDIA_TYPE_VALUE)
+    @PreAuthorize("permitAll")
     public ResponseEntity<OgcApiRecordsMultiRecordResponse> getRecordsSitemap(
             @PathVariable("catalogId") String catalogId,
             @RequestParam(value = "bbox", required = false) List<BigDecimal> bbox,
@@ -275,12 +281,14 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
     }
 
     @Override
+    @PreAuthorize("permitAll")
     public ResponseEntity<OgcApiRecordsJsonSchemaDto> getQueryables(String catalogId) {
         var result = queryablesService.buildQueryables(catalogId);
         return new ResponseEntity<OgcApiRecordsJsonSchemaDto>(result, HttpStatusCode.valueOf(200));
     }
 
     @Override
+    @PreAuthorize("permitAll")
     public ResponseEntity<OgcApiRecordsFacetsDto> getFacets(
             @Parameter(
                             name = "catalogId",
@@ -294,6 +302,7 @@ public class OgcapiCollectionsApiController implements CollectionsApi {
     }
 
     @Override
+    @PreAuthorize("permitAll")
     public ResponseEntity<OgcApiRecordsJsonSchemaDto> getSortables(String catalogId) {
         var result = sortablesService.buildSortables(catalogId);
         return new ResponseEntity<OgcApiRecordsJsonSchemaDto>(result, HttpStatusCode.valueOf(200));

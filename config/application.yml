@@ -174,9 +174,6 @@ logging:
 #    org.apache.http.impl.client and org.apache.http.wire: TRACE
 #    org.apache.http.headers: TRACE
 #    org.springframework.cache: TRACE
-dave:
-  firstName: first name from application.yml
-  lastName:  last name from application.yml
 
 ---
 

@@ -35,12 +35,14 @@ public class WebSecurityConfiguration {
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
             @Value("${geonetwork.home: '/'}") String homeUrl)
             throws Exception {
+        // All paths are open at URL level (also needed by the GN4 proxy, which does its own checks).
+        // Access control is done with method security (@PreAuthorize) on the controllers,
+        // see PreAuthorizeCoverageTest.
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests.requestMatchers(
                                 "/",
                                 "/home",
-                                "/test",
-                                "**",
+                                "/**",
                                 "/ogcapi-records/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

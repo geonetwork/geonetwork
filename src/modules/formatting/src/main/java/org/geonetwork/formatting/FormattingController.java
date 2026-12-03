@@ -20,6 +20,7 @@ import org.geonetwork.schemas.model.schemaident.Formatter;
 import org.geonetwork.utility.MediaTypeAndProfile;
 import org.geonetwork.utility.MediaTypeAndProfileBuilder;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,6 +40,7 @@ public class FormattingController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     @io.swagger.v3.oas.annotations.Operation(summary = "Get all available formatters and their mime types.")
     @ResponseBody
+    @PreAuthorize("permitAll")
     public Map<String, Map<String, FormatterInfo>> getAllFormatters() throws Exception {
         return formatterApi.getAllFormatters();
     }
@@ -49,6 +51,7 @@ public class FormattingController {
     @io.swagger.v3.oas.annotations.Operation(
             summary = "Get available formatter for the metadata record depending on the metadata schema.")
     @ResponseBody
+    @PreAuthorize("permitAll")
     public List<Formatter> getRecordFormatterList(
             @Parameter(description = API_PARAM_RECORD_UUID, required = true) @PathVariable String metadataUuid,
             @RequestParam(required = false, defaultValue = "true") boolean approved)
@@ -63,6 +66,7 @@ public class FormattingController {
     @io.swagger.v3.oas.annotations.Operation(
             summary = "Get available formatter for the metadata record depending on the metadata schema.")
     @ResponseBody
+    @PreAuthorize("permitAll")
     public List<Formatter> getRecordFormatterListForSchema(
             @Parameter(description = API_PARAM_RECORD_UUID, required = true) @PathVariable String schemaId) {
 
@@ -79,6 +83,7 @@ public class FormattingController {
             })
     @io.swagger.v3.oas.annotations.Operation(summary = "Get a metadata record in a specific format.")
     @ResponseBody
+    @PreAuthorize("permitAll")
     public void getRecordFormattedBy(
             @Parameter(description = "Formatter type to use.") @PathVariable(value = "formatterId")
                     final String formatterId,
