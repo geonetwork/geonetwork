@@ -9,8 +9,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 public class FileUtilTest {
 
@@ -18,46 +18,46 @@ public class FileUtilTest {
     public void testTextFileContentType() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.txt");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("text/plain", fileType);
+        Assertions.assertEquals("text/plain", fileType);
     }
 
     @Test
     public void testHtmlFileContentType() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.html");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("text/html", fileType);
+        Assertions.assertEquals("text/html", fileType);
     }
 
     @Test
     public void testXmlFileContentType() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.xml");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("application/xml", fileType);
+        Assertions.assertEquals("application/xml", fileType);
     }
 
     @Test
     public void testImageFileContentType() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.jpeg");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("image/jpeg", fileType);
+        Assertions.assertEquals("image/jpeg", fileType);
 
         path = this.getPathFromResource("test.png");
         fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("image/png", fileType);
+        Assertions.assertEquals("image/png", fileType);
     }
 
     @Test
     public void testJsonFileContentTypes() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.json");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("application/json", fileType);
+        Assertions.assertEquals("application/json", fileType);
     }
 
     @Test
     public void testMefFileContentTypes() throws IOException, URISyntaxException {
         Path path = this.getPathFromResource("test.mef");
         String fileType = FileUtil.getFileContentType(path);
-        Assert.assertEquals("application/mef", fileType);
+        Assertions.assertEquals("application/mef", fileType);
     }
 
     private Path getPathFromResource(String fileName) throws URISyntaxException {
