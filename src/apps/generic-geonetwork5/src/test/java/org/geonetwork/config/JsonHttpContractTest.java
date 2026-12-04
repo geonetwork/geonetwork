@@ -39,7 +39,10 @@ import org.springframework.web.bind.annotation.RestController;
 @ContextConfiguration(classes = {JsonHttpContractTest.MapperConfig.class, JsonHttpContractTest.SampleController.class})
 class JsonHttpContractTest {
 
+    // Date on purpose: entities still use it, so its serialization must be pinned too
+    @SuppressWarnings("JavaUtilDate")
     private static final Date CREATED = new Date(1704164645123L); // 2024-01-02T03:04:05.123Z
+
     private static final Instant UPDATED = Instant.parse("2024-01-02T03:04:05Z");
 
     @Autowired
