@@ -6,7 +6,6 @@ package org.geonetwork.ogcapi.service.configuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import jakarta.servlet.ServletContext;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -32,7 +31,7 @@ public class BasicLinksConfigurationTest {
     }
 
     public static ContentNegotiationManager configureContentNegotiation() {
-        var configurer = new ContentNegotiationConfigurer((ServletContext) null) {
+        var configurer = new ContentNegotiationConfigurer() {
             public ContentNegotiationManager build() {
                 return this.buildContentNegotiationManager();
             }

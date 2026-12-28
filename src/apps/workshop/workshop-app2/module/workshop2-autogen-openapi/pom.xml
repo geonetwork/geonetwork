@@ -17,6 +17,11 @@
   <artifactId>gn-app-workshop2-module-openapi-autogen</artifactId>
   <packaging>jar</packaging>
   <name>gn-app-workshop2-module-openapi-autogen</name>
+
+  <properties>
+    <!-- generated code still uses org.springframework.lang.Nullable, deprecated in Spring 7 -->
+    <lint>unchecked</lint>
+  </properties>
   <dependencies>
 
     <dependency>
@@ -25,7 +30,7 @@
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springdoc</groupId>

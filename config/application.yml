@@ -88,6 +88,9 @@ server:
   forward-headers-strategy: framework
 
 spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   application:
     name: ${SPRING_APPLICATION_NAME:GeoNetwork}
   profiles:

@@ -32,13 +32,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.ExecConfig;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 //
 // @SpringBootTest(classes = GeonetworkGenericApplication.class)
 // @AutoConfigureMockMvc
 // @ActiveProfiles(value = {"test", "integration-test"})
 // @ContextConfiguration(initializers = ElasticPgMvcTestHelper.class)
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 public class ElasticPgMvcTestHelper {
 
