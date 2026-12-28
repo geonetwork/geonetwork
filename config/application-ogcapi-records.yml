@@ -140,6 +140,11 @@ geonetwork:
               facetType: HISTOGRAM_FIXED_BUCKET_COUNT
               bucketCount: 5
               bucketSorting: VALUE
+        - ogcProperty: issued
+          elasticProperty: publicationDateForResource
+          indexRecordProperty: resourceDateDetails.["publicationDateForResource"]
+          isSortable: true
+          isQueryable: true
         - ogcProperty: temporalExtent
           elasticProperty: resourceTemporalExtentDateRange
           # date_range in the index: no automatic type, so give it one for the facet
@@ -238,6 +243,7 @@ geonetwork:
           elasticProperty: geom
         - ogcProperty: time
           elasticProperty: resourceTemporalExtentDateRange
+          typeOverride: SINGLE_DATE
 
 
 
