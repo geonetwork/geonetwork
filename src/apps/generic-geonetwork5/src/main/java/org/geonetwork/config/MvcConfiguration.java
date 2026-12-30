@@ -14,7 +14,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class MvcConfiguration implements WebMvcConfigurer {
     private String homeUrl;
 
-    public MvcConfiguration(@Value("${geonetwork.home: '/'}") String homeUrl) {
+    public MvcConfiguration(@Value("${geonetwork.home:/}") String homeUrl) {
         this.homeUrl = homeUrl;
     }
 
