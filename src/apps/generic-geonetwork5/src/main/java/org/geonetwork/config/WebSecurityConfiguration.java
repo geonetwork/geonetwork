@@ -8,7 +8,7 @@ package org.geonetwork.config;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.apache.commons.lang3.StringUtils;
+import java.util.regex.Pattern;
 import org.geonetwork.security.GeoNetworkOAuth2UserService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,18 +22,22 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class WebSecurityConfiguration {
 
+    // Browsers read "\" as "/" and drop tabs and newlines, so "/\host" can leave the site just like "//host"
+    private static final Pattern RELATIVE_URL = Pattern.compile("^/(?![/\\\\\\s])");
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             GeoNetworkOAuth2UserService geoNetworkOAuth2UserService,
             ObjectProvider<ClientRegistrationRepository> clientRegistrations,
-            @Value("${geonetwork.home: '/'}") String homeUrl)
+            @Value("${geonetwork.home:/}") String homeUrl)
             throws Exception {
         // All paths are open at URL level (also needed by the GN4 proxy, which does its own checks).
         // Access control is done with method security (@PreAuthorize) on the controllers,
@@ -82,6 +86,17 @@ public class WebSecurityConfiguration {
     private static void handleRedirectParam(HttpServletRequest request, HttpServletResponse response, String homeUrl)
             throws IOException {
         String redirectUrl = request.getParameter("redirectUrl");
-        response.sendRedirect(StringUtils.isNotEmpty(redirectUrl) ? redirectUrl : request.getContextPath() + homeUrl);
+        response.sendRedirect(isSameSite(request, redirectUrl) ? redirectUrl : request.getContextPath() + homeUrl);
+    }
+
+    /** Relative URLs, or absolute ones on the same host (the GN4 UI sends the current page URL). */
+    private static boolean isSameSite(HttpServletRequest request, String redirectUrl) {
+        if (redirectUrl == null) {
+            return false;
+        }
+        String siteUrl = ServletUriComponentsBuilder.fromRequestUri(request)
+                .replacePath("/")
+                .toUriString();
+        return RELATIVE_URL.matcher(redirectUrl).find() || redirectUrl.startsWith(siteUrl);
     }
 }
