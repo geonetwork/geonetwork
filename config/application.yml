@@ -77,6 +77,13 @@ geonetwork:
     onlyForAuthenticatedUsers: false
     # If true, check the links table to ensure a stored link starts with the requested host
     checkInLinkTable: true
+  attachments:
+    # Files can't be attached from the URL of an internal server (loopback, private network...),
+    # except for the host names or IPs listed here.
+    # If GeoNetwork uses an outbound proxy (http.proxyHost), names that only that proxy can resolve
+    # are not checked: the proxy has to block internal servers itself.
+    allowedInternalHosts: []
+    #  - files.example.org
 
 server:
   port: 7979

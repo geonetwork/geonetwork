@@ -11,7 +11,6 @@ import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouter
 import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
 import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path;
 
-import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.util.AbstractMap;
@@ -27,8 +26,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.geonetwork.domain.repository.LinkRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.geonetwork.utility.net.InternalAddressChecker;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -49,8 +47,6 @@ import org.springframework.web.servlet.function.ServerResponse;
 @EnableConfigurationProperties(HttpProxyConfiguration.HttpProxyProperties.class)
 @ConditionalOnProperty(prefix = "geonetwork.proxy", name = "enabled", havingValue = "true")
 public class HttpProxyConfiguration {
-    private static final Logger log = LoggerFactory.getLogger(HttpProxyConfiguration.class);
-
     private static final String X_METHOD = "X-METHOD";
 
     private final Set<HttpMethod> allowedHttpMethods;
@@ -209,8 +205,8 @@ public class HttpProxyConfiguration {
         /**
          * Regex of hosts to exclude from proxying, used as a fast pre-filter. Applied to the host string after
          * stripping any IPv6 brackets. Host validation also resolves the name and checks the resolved address(es) (see
-         * {@link HttpProxyConfiguration#isInternalAddress}). Covers loopback, private, link-local, broadcast,
-         * {@code *.local} and IPv6 loopback / mapped literals.
+         * {@link InternalAddressChecker#isInternal}). Covers loopback, private, link-local, broadcast, {@code *.local}
+         * and IPv6 loopback / mapped literals.
          */
         @Getter
         @Setter
@@ -305,7 +301,7 @@ public class HttpProxyConfiguration {
 
         // Authoritative SSRF defense: resolve the host and reject if ANY resolved
         // address is internal/special. Normalizes decimal/hex/octal/IPv6 encodings.
-        if (isInternalAddress(host)) {
+        if (isInternal(host)) {
             return false;
         }
 
@@ -326,16 +322,19 @@ public class HttpProxyConfiguration {
         return true;
     }
 
-    /** Seam over {@link InetAddress#getAllByName(String)} so SSRF validation can be unit-tested without DNS. */
-    @FunctionalInterface
-    interface HostResolver {
-        InetAddress[] resolve(String host) throws UnknownHostException;
+    private InternalAddressChecker internalAddressChecker = new InternalAddressChecker();
+
+    void setHostResolver(InternalAddressChecker.HostResolver hostResolver) {
+        this.internalAddressChecker = new InternalAddressChecker(hostResolver);
     }
 
-    private HostResolver hostResolver = InetAddress::getAllByName;
-
-    void setHostResolver(HostResolver hostResolver) {
-        this.hostResolver = hostResolver;
+    private boolean isInternal(String host) {
+        try {
+            return internalAddressChecker.isInternal(host);
+        } catch (UnknownHostException ex) {
+            // Cannot validate -> cannot safely proxy.
+            return true;
+        }
     }
 
     /** Strip the RFC 2732 brackets that {@link URI#getHost()} keeps around IPv6 literals (e.g. {@code [::1]}). */
@@ -344,53 +343,6 @@ public class HttpProxyConfiguration {
             return host.substring(1, host.length() - 1);
         }
         return host;
-    }
-
-    /**
-     * Resolve {@code host} and return true if it is unresolvable or ANY resolved address is loopback, any-local
-     * (0.0.0.0/8 and ::), link-local (169.254.0.0/16, fe80::/10), site-local (RFC 1918, deprecated IPv6 fec0::/10),
-     * multicast, CGNAT (100.64.0.0/10) or IPv6 unique-local (fc00::/7). Resolving via {@link InetAddress} also
-     * normalizes alternate IP encodings (decimal/hex/octal) and IPv6 literals, closing those bypass classes.
-     */
-    boolean isInternalAddress(String host) {
-        try {
-            InetAddress[] addresses = hostResolver.resolve(host);
-            if (addresses.length == 0) {
-                return true;
-            }
-            for (InetAddress address : addresses) {
-                if (isAddressBlocked(address)) {
-                    log.warn(
-                            "Proxy blocked SSRF attempt: host '{}' resolves to internal/special address {}",
-                            host,
-                            address.getHostAddress());
-                    return true;
-                }
-            }
-            return false;
-        } catch (UnknownHostException ex) {
-            // Cannot validate -> cannot safely proxy.
-            return true;
-        }
-    }
-
-    private static boolean isAddressBlocked(InetAddress address) {
-        if (address.isLoopbackAddress()
-                || address.isAnyLocalAddress()
-                || address.isLinkLocalAddress()
-                || address.isSiteLocalAddress()
-                || address.isMulticastAddress()) {
-            return true;
-        }
-        byte[] b = address.getAddress();
-        if (b.length == 4) {
-            int o1 = b[0] & 0xFF;
-            int o2 = b[1] & 0xFF;
-            // 0.0.0.0/8 ("this network") and CGNAT 100.64.0.0/10.
-            return o1 == 0 || (o1 == 100 && o2 >= 64 && o2 <= 127);
-        }
-        // IPv6 unique-local addresses fc00::/7 (first 7 bits = 1111110).
-        return b.length == 16 && (b[0] & 0xFE) == 0xFC;
     }
 
     /**
