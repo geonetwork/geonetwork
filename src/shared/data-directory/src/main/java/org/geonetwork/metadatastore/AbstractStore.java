@@ -32,14 +32,17 @@ public abstract class AbstractStore implements Store {
     protected final IMetadataManager metadataManager;
     protected final IMetadataAccessManager metadataAccessManager;
     protected final DataDirectory dataDirectory;
+    private final RemoteFileReader remoteFileReader;
 
     public AbstractStore(
             final IMetadataManager metadataManager,
             final IMetadataAccessManager metadataAccessManager,
-            final DataDirectory dataDirectory) {
+            final DataDirectory dataDirectory,
+            final RemoteFileReader remoteFileReader) {
         this.metadataManager = metadataManager;
         this.metadataAccessManager = metadataAccessManager;
         this.dataDirectory = dataDirectory;
+        this.remoteFileReader = remoteFileReader;
     }
 
     @Override
@@ -156,7 +159,11 @@ public abstract class AbstractStore implements Store {
     public final MetadataResource putResource(
             String metadataUuid, URL fileUrl, MetadataResourceVisibility visibility, Boolean approved)
             throws Exception {
-        return putResource(metadataUuid, getFilenameFromUrl(fileUrl), fileUrl.openStream(), null, visibility, approved);
+        // Checked here too, so nothing is downloaded for users who can't edit the record
+        canEdit(metadataUuid, approved);
+        try (InputStream is = remoteFileReader.open(fileUrl)) {
+            return putResource(metadataUuid, getFilenameFromUrl(fileUrl), is, null, visibility, approved);
+        }
     }
 
     @Override

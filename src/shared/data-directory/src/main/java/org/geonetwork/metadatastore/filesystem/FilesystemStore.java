@@ -24,6 +24,7 @@ import org.geonetwork.metadatastore.AbstractStore;
 import org.geonetwork.metadatastore.MetadataResource;
 import org.geonetwork.metadatastore.MetadataResourceContainer;
 import org.geonetwork.metadatastore.MetadataResourceVisibility;
+import org.geonetwork.metadatastore.RemoteFileReader;
 import org.geonetwork.metadatastore.ResourceAlreadyExistException;
 import org.geonetwork.metadatastore.ResourceNotFoundException;
 import org.geonetwork.utility.legacy.io.IO;
@@ -55,8 +56,9 @@ public class FilesystemStore extends AbstractStore {
     public FilesystemStore(
             final IMetadataManager metadataManager,
             final IMetadataAccessManager metadataAccessManager,
-            final DataDirectory dataDirectory) {
-        super(metadataManager, metadataAccessManager, dataDirectory);
+            final DataDirectory dataDirectory,
+            final RemoteFileReader remoteFileReader) {
+        super(metadataManager, metadataAccessManager, dataDirectory, remoteFileReader);
     }
 
     @Override
